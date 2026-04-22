@@ -18,6 +18,7 @@ Inspired by [Simon Willison's "Useful patterns for building HTML tools"](https:/
 |------|-------------|
 | `triage.html` | Decision Canvas — a triage/prioritization board for sorting items |
 | `firestore.html` | Firestore Recovery Tool — backup and restore Firestore data |
+| `favicon-preview.html` | Favicon Preview — try preset favicons, tweak colors, copy as SVG or `data:` URI |
 
 ## Creating a new tool
 

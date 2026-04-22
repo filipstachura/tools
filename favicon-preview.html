@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favicon Preview</title>
+<style>
+  :root {
+    --bg-body: #FFFFFF;
+    --bg-subtle: #F9FAFB;
+    --bg-element: #FFFFFF;
+    --text-main: #111827;
+    --text-secondary: #6B7280;
+    --border-color: #E5E7EB;
+    --focus-ring: #111827;
+    --accent-color: #2563EB;
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family);
+    background: var(--bg-body);
+    color: var(--text-main);
+    padding: 32px 40px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .sub {
+    color: var(--text-secondary);
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 760px;
+  }
+  .sub code {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .controls {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-bottom: 16px;
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+  }
+  .controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+  }
+  .controls input[type="color"] {
+    width: 52px;
+    height: 32px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: #fff;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .controls input[type="range"] {
+    width: 140px;
+    accent-color: var(--text-main);
+  }
+  .controls input[type="text"] {
+    width: 68px;
+    height: 32px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 0 10px;
+    font-family: var(--font-family);
+    font-size: 14px;
+    background: #fff;
+    color: var(--text-main);
+  }
+  .controls input[type="text"]:focus,
+  .controls input[type="color"]:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+  }
+  .r-label {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .controls button {
+    background: var(--bg-element);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 0 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--font-family);
+    height: 32px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .controls button:hover {
+    background: var(--bg-subtle);
+    border-color: #D1D5DB;
+  }
+  .controls .hint {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-secondary);
+    align-self: center;
+  }
+
+  details.current-input {
+    margin-bottom: 28px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+  }
+  details.current-input summary {
+    cursor: pointer;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-main);
+    list-style: none;
+    user-select: none;
+  }
+  details.current-input summary::-webkit-details-marker { display: none; }
+  details.current-input summary::before {
+    content: '▸';
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--text-secondary);
+    transition: transform 0.15s;
+  }
+  details.current-input[open] summary::before {
+    transform: rotate(90deg);
+  }
+  details.current-input .body {
+    padding: 0 20px 16px;
+  }
+  details.current-input textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    background: #fff;
+    color: var(--text-main);
+    resize: vertical;
+  }
+  details.current-input textarea:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--bg-element);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card.current {
+    border-style: dashed;
+  }
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-name {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: var(--text-main);
+  }
+  .card-name .badge {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+  }
+  .card-desc {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .preview-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--radius);
+  }
+  .preview-row.dark { background: #111827; }
+  .preview-row.light {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+  }
+  .preview-row .slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .preview-row .size-label {
+    font-size: 10px;
+    color: #9CA3AF;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .preview-row.light .size-label { color: var(--text-secondary); }
+  .preview-row svg { display: block; }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .actions button {
+    flex: 1;
+    background: var(--bg-element);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font-family);
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .actions button:hover {
+    background: var(--bg-subtle);
+    border-color: #D1D5DB;
+  }
+  .actions button.primary {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+  }
+  .actions button.primary:hover {
+    opacity: 0.9;
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text-main);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    box-shadow: var(--shadow-sm);
+    z-index: 50;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<h1>Favicon Preview</h1>
+<p class="sub">
+  Pick a preset, tweak colors and corner radius, and preview at real tab sizes (16 · 32 · 64 · 128 px) against both dark and light chrome. Copy as raw SVG or a <code>data:</code> URI, or install live in this tab to see it on a real browser tab. State is stored in the URL — share the link to share the config.
+</p>
+
+<div class="controls">
+  <label>
+    Color A
+    <input type="color" id="c1" value="#2563EB">
+  </label>
+  <label>
+    Color B
+    <input type="color" id="c2" value="#6366F1">
+  </label>
+  <label>
+    Background
+    <input type="color" id="bg" value="#111827">
+  </label>
+  <label>
+    Radius <span class="r-label" id="rLabel">32</span>
+    <input type="range" id="r" min="0" max="96" value="32">
+  </label>
+  <label>
+    Monogram
+    <input type="text" id="letter" value="A" maxlength="2">
+  </label>
+  <button id="reset" type="button">Reset</button>
+  <button id="share" type="button">Copy share link</button>
+  <span class="hint">Sizes: 16 · 32 · 64 · 128 px</span>
+</div>
+
+<details class="current-input" id="currentInput">
+  <summary>Paste your current favicon SVG for side-by-side comparison</summary>
+  <div class="body">
+    <textarea id="currentSvg" placeholder='Paste raw SVG markup here, e.g. <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">...</svg>. Saved in localStorage.'></textarea>
+  </div>
+</details>
+
+<div class="gallery" id="gallery"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  let uid = 0;
+  const nid = (prefix) => `${prefix}-${++uid}`;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+
+  const presets = [
+    {
+      id: 'aura',
+      name: 'Aura',
+      desc: 'Soft radial glow — minimal signature mark.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('aura');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="${g}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${c1}" stop-opacity="1"/>
+      <stop offset="55%" stop-color="${c2}" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="${c2}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="96" r="78" fill="url(#${g})"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'dot',
+      name: 'Dot',
+      desc: 'Single solid dot — unmistakable at 16 px.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('dot');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="96" r="48" fill="url(#${g})"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'halo',
+      name: 'Halo',
+      desc: 'Dot inside a ring — focus, precision.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('halo');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="96" r="58" stroke="url(#${g})" stroke-width="12" fill="none" opacity="0.85"/>
+  <circle cx="96" cy="96" r="16" fill="url(#${g})"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'ripple',
+      name: 'Ripple',
+      desc: 'Concentric rings — outward motion, broadcast.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('ripple');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="96" r="18" fill="url(#${g})"/>
+  <circle cx="96" cy="96" r="38" stroke="url(#${g})" stroke-width="3" fill="none" opacity="0.6"/>
+  <circle cx="96" cy="96" r="60" stroke="url(#${g})" stroke-width="3" fill="none" opacity="0.28"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'enso',
+      name: 'Enso',
+      desc: 'Unfinished zen circle — calm, reflective.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('enso');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <path d="M 56 120 A 56 56 0 1 1 104 152" stroke="url(#${g})" stroke-width="11" fill="none" stroke-linecap="round"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'moon',
+      name: 'Moon',
+      desc: 'Crescent via masking — night, quiet themes.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('moon');
+        const m = nid('moon-mask');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+    <mask id="${m}">
+      <rect width="192" height="192" fill="white"/>
+      <circle cx="118" cy="76" r="54" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="96" r="56" fill="url(#${g})" mask="url(#${m})"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'horizon',
+      name: 'Horizon',
+      desc: 'Sun over horizon lines — warmth, orientation.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('horizon');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <circle cx="96" cy="86" r="30" fill="url(#${g})"/>
+  <line x1="30" y1="132" x2="162" y2="132" stroke="url(#${g})" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <line x1="54" y1="148" x2="138" y2="148" stroke="url(#${g})" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'petal',
+      name: 'Petal',
+      desc: 'Organic leaf shape — natural, botanical.',
+      render: ({c1, c2, bg, r}) => {
+        const g = nid('petal');
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="${bg}"/>
+  <path d="M 96 44 C 140 78 140 130 96 150 C 52 130 52 78 96 44 Z" fill="url(#${g})" opacity="0.95"/>
+</svg>`;
+      },
+    },
+    {
+      id: 'monogram',
+      name: 'Monogram',
+      desc: 'Letter on a gradient tile — uses the monogram field above.',
+      render: ({c1, c2, r, letter}) => {
+        const g = nid('mono');
+        const text = (letter || 'A').slice(0, 2).toUpperCase();
+        const fontSize = text.length === 1 ? 120 : 92;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="${r}" fill="url(#${g})"/>
+  <text x="96" y="96" text-anchor="middle" dominant-baseline="central"
+    font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif"
+    font-weight="600" font-size="${fontSize}" fill="#fff" letter-spacing="-2">${esc(text)}</text>
+</svg>`;
+      },
+    },
+  ];
+
+  const LS_CURRENT = 'favicon-preview.current-svg';
+  const DEFAULTS = { c1: '#2563EB', c2: '#6366F1', bg: '#111827', r: 32, letter: 'A' };
+  const state = { ...DEFAULTS };
+  const sizes = [16, 32, 64, 128];
+  const gallery = document.getElementById('gallery');
+  const toast = document.getElementById('toast');
+  const currentSvgEl = document.getElementById('currentSvg');
+  const currentInputEl = document.getElementById('currentInput');
+
+  function readHash() {
+    if (!location.hash) return;
+    const p = new URLSearchParams(location.hash.slice(1));
+    for (const k of ['c1', 'c2', 'bg', 'letter']) {
+      const v = p.get(k);
+      if (v) state[k] = v;
+    }
+    const rv = p.get('r');
+    if (rv) state.r = parseInt(rv, 10) || DEFAULTS.r;
+  }
+
+  function writeHash() {
+    const p = new URLSearchParams();
+    for (const k of ['c1', 'c2', 'bg', 'r', 'letter']) {
+      if (state[k] !== DEFAULTS[k]) p.set(k, state[k]);
+    }
+    const s = p.toString();
+    history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+  }
+
+  function syncControlsFromState() {
+    document.getElementById('c1').value = state.c1;
+    document.getElementById('c2').value = state.c2;
+    document.getElementById('bg').value = state.bg;
+    document.getElementById('r').value = state.r;
+    document.getElementById('rLabel').textContent = state.r;
+    document.getElementById('letter').value = state.letter;
+  }
+
+  function svgToDataURI(svg) {
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
+  function renderSVGAt(svg, size) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = svg;
+    const el = wrap.firstElementChild;
+    if (!el) return '';
+    el.setAttribute('width', size);
+    el.setAttribute('height', size);
+    return el.outerHTML;
+  }
+
+  function sanitizeCurrentSvg(raw) {
+    if (!raw) return '';
+    const trimmed = raw.trim();
+    if (!/^<svg[\s>]/i.test(trimmed)) return '';
+    return trimmed;
+  }
+
+  function buildCard(preset, isCurrent = false) {
+    const card = document.createElement('div');
+    card.className = 'card' + (isCurrent ? ' current' : '');
+    card.dataset.presetId = preset.id;
+
+    const svg = isCurrent ? preset.svg : preset.render(state);
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-name">${preset.name}${isCurrent ? '<span class="badge">Current</span>' : ''}</div>
+      </div>
+      <div class="card-desc">${preset.desc}</div>
+      <div class="preview-row dark">
+        ${sizes.map(s => `<div class="slot" style="width:${s}px;height:${s}px">${renderSVGAt(svg, s)}</div>`).join('')}
+        <div class="size-label">dark</div>
+      </div>
+      <div class="preview-row light">
+        ${sizes.map(s => `<div class="slot" style="width:${s}px;height:${s}px">${renderSVGAt(svg, s)}</div>`).join('')}
+        <div class="size-label">light</div>
+      </div>
+      ${isCurrent ? '' : `
+      <div class="actions">
+        <button data-action="install">Set in tab</button>
+        <button data-action="copy-svg">Copy SVG</button>
+        <button data-action="copy-uri" class="primary">Copy data URI</button>
+      </div>`}
+    `;
+    return card;
+  }
+
+  function renderAll() {
+    uid = 0;
+    gallery.innerHTML = '';
+
+    const currentRaw = sanitizeCurrentSvg(currentSvgEl.value);
+    if (currentRaw) {
+      gallery.appendChild(buildCard({
+        id: 'current',
+        name: 'Your current',
+        desc: 'Pasted from the field above. Saved to localStorage.',
+        svg: currentRaw,
+      }, true));
+    }
+    for (const p of presets) {
+      gallery.appendChild(buildCard(p, false));
+    }
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+
+  function updateFromControls() {
+    state.c1 = document.getElementById('c1').value;
+    state.c2 = document.getElementById('c2').value;
+    state.bg = document.getElementById('bg').value;
+    state.r = parseInt(document.getElementById('r').value, 10);
+    state.letter = document.getElementById('letter').value || 'A';
+    document.getElementById('rLabel').textContent = state.r;
+    writeHash();
+    renderAll();
+  }
+
+  ['c1', 'c2', 'bg', 'r', 'letter'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateFromControls);
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    Object.assign(state, DEFAULTS);
+    syncControlsFromState();
+    writeHash();
+    renderAll();
+    showToast('Reset to defaults');
+  });
+
+  document.getElementById('share').addEventListener('click', () => {
+    writeHash();
+    navigator.clipboard.writeText(location.href).then(() => showToast('Link copied'));
+  });
+
+  currentSvgEl.addEventListener('input', () => {
+    try { localStorage.setItem(LS_CURRENT, currentSvgEl.value); } catch {}
+    renderAll();
+  });
+
+  gallery.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const cardEl = btn.closest('.card');
+    const preset = presets.find(p => p.id === cardEl.dataset.presetId);
+    if (!preset) return;
+
+    const svg = preset.render(state);
+    const action = btn.dataset.action;
+
+    if (action === 'install') {
+      const existing = document.querySelector('link[rel="icon"]');
+      if (existing) existing.remove();
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.type = 'image/svg+xml';
+      link.href = svgToDataURI(svg);
+      document.head.appendChild(link);
+      showToast(`Installed "${preset.name}" in this tab`);
+    } else if (action === 'copy-svg') {
+      navigator.clipboard.writeText(svg).then(() => showToast('Copied SVG'));
+    } else if (action === 'copy-uri') {
+      const uri = svgToDataURI(svg);
+      const snippet = `<link rel="icon" href="${uri}" type="image/svg+xml">`;
+      navigator.clipboard.writeText(snippet).then(() => showToast('Copied <link> with data URI'));
+    }
+  });
+
+  readHash();
+  try {
+    const saved = localStorage.getItem(LS_CURRENT);
+    if (saved) {
+      currentSvgEl.value = saved;
+      currentInputEl.open = true;
+    }
+  } catch {}
+  syncControlsFromState();
+  renderAll();
+</script>
+</body>
+</html>
