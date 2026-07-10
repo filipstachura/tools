@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Długość dnia – Gdańsk</title>
+<style>
+  :root {
+    --bg-body: #F9FAFB;
+    --bg-subtle: #F9FAFB;
+    --bg-element: #FFFFFF;
+    --text-main: #111827;
+    --text-secondary: #6B7280;
+    --border-color: #E5E7EB;
+    --accent-color: #2563EB;
+    --focus-ring: #111827;
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --sun: #D97706; /* data color: sun / day length */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-body);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 1.5rem;
+  }
+  h1 {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.3rem;
+    color: var(--text-main);
+  }
+  .back-link {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .back-link:hover { color: var(--text-main); }
+  .subtitle {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  .controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .control-group label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  input[type="date"] {
+    background: var(--bg-element);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+  }
+  input[type="date"]:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+  }
+  .results {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--bg-element);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .card h2 {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+  .zone-legend {
+    display: flex;
+    gap: 1.25rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .zone-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+  .zone-legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+  }
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 600px) {
+    .comparison-grid { grid-template-columns: 1fr; }
+    .day-row { grid-template-columns: 80px 1fr 80px; }
+  }
+  .stat {
+    text-align: center;
+    padding: 1rem;
+  }
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+  }
+  .positive { color: #16A34A; }
+  .mirror-section {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+  @media (max-width: 600px) {
+    .mirror-section {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+  }
+  .mirror-arrow {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+  }
+  .mirror-block {
+    text-align: center;
+  }
+  .mirror-block .date-range {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .mirror-block .day-range {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+  .mirror-block.spring { color: #16A34A; }
+  .mirror-block.autumn { color: #EA580C; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 0.5rem 0.6rem; text-align: left; white-space: nowrap; }
+  th { color: var(--text-secondary); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border-color); cursor: default; user-select: none; }
+  th.sortable { cursor: pointer; }
+  th.sortable:hover { color: var(--text-main); }
+  th[title] { text-decoration: underline dotted; text-underline-offset: 3px; }
+  th.sorted-asc::after { content: ' ▲'; font-size: 0.6rem; }
+  th.sorted-desc::after { content: ' ▼'; font-size: 0.6rem; }
+  td { border-bottom: 1px solid var(--border-color); }
+  tr:hover td { background: #F9FAFB; }
+  .cat-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.7rem; font-weight: 600; }
+  .cat-adventure { background: #7c3aed1a; color: #6D28D9; }
+  .cat-island { background: #0ea5e91a; color: #0369A1; }
+  .cat-classic { background: #f59e0b26; color: #D97706; }
+  .dest-card { max-width: none; margin: 0 0 1rem 0; }
+  .dest-filters { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); }
+  .dest-filter { display: flex; flex-direction: column; gap: 0.25rem; min-width: 160px; }
+  .dest-filter label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+  .dest-filter label span { color: var(--sun); font-weight: 700; }
+  .dest-filter input[type="range"] { width: 100%; accent-color: var(--sun); cursor: pointer; }
+  .filter-reset { background: none; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 0.3rem 0.8rem; border-radius: var(--radius); cursor: pointer; font-size: 0.75rem; align-self: flex-end; }
+  .filter-reset:hover { color: var(--text-main); border-color: var(--text-secondary); }
+  tr.dimmed { opacity: 0.25; }
+  tr.dimmed td { text-decoration: line-through; }
+  .dest-table-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+  .dest-table-wrap thead th { position: sticky; top: 0; z-index: 4; background: var(--bg-element); }
+  .cell-good { color: #16A34A; }
+  .cell-mid { color: #D97706; }
+  .cell-bad { color: #DC2626; }
+  #destTable th:first-child, #destTable td:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg-element); }
+  #destTable th:nth-child(2), #destTable td:nth-child(2) { position: sticky; left: 28px; z-index: 2; background: var(--bg-element); }
+  #destTable th:first-child, #destTable th:nth-child(2) { z-index: 5; }
+  .star-btn { background: none; border: none; cursor: pointer; font-size: 1.1rem; padding: 0; line-height: 1; color: #D1D5DB; }
+  .star-btn.starred { color: #D97706; }
+
+  .chart-container {
+    width: 100%;
+    height: 200px;
+    margin-top: 0.5rem;
+    position: relative;
+  }
+  canvas { width: 100%; height: 100%; }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #FFFFFFee; box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 10;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .chart-tooltip .tt-date { font-weight: 700; margin-bottom: 0.2rem; }
+  .chart-tooltip .tt-length { font-weight: 600; }
+  .chart-tooltip .tt-zone { font-size: 0.7rem; margin-top: 0.15rem; }
+  .chart-crosshair {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: #6B728055;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .chart-crosshair.visible { opacity: 1; }
+  .chart-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .chart-dot.visible { opacity: 1; }
+</style>
+</head>
+<body>
+
+<a href="index.html" title="All tools" class="back-link">&larr;&nbsp;Tools</a>
+<h1>Długość dnia – Gdańsk</h1>
+<p class="subtitle">54.35°N / 18.65°E</p>
+
+<div class="controls">
+  <div class="control-group">
+    <label>Od</label>
+    <input type="date" id="dateFrom">
+  </div>
+  <div class="control-group">
+    <label>Do</label>
+    <input type="date" id="dateTo">
+  </div>
+</div>
+
+<div class="results">
+  <div class="card">
+    <h2>Porównanie z przesileniem zimowym</h2>
+    <div class="comparison-grid" id="comparisonGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Długość dnia w wybranym zakresie</h2>
+    <div class="zone-legend" id="zoneLegend"></div>
+    <div class="chart-container" id="chartContainer">
+      <canvas id="yearChart"></canvas>
+      <div class="chart-crosshair" id="chartCrosshair"></div>
+      <div class="chart-dot" id="chartDot"></div>
+      <div class="chart-tooltip" id="chartTooltip"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Lustrzane odbicie (oś: przesilenie zimowe 21 XII)</h2>
+    <div id="mirrorSection"></div>
+  </div>
+
+  <div class="card" id="insightCard">
+    <h2>Wniosek</h2>
+    <p id="insightText" style="line-height:1.6;color:var(--text-secondary);font-size:0.9rem"></p>
+  </div>
+</div>
+
+<div class="card dest-card">
+  <h2>Porównanie destynacji zimowych</h2>
+  <p style="color:var(--text-secondary);font-size:0.8rem;margin-bottom:0.75rem">Dane klimatyczne dla: <strong id="destMonthLabel" style="color:var(--text-main)"></strong>. Kliknij nagłówek aby sortować.</p>
+  <div class="dest-filters">
+    <div class="dest-filter">
+      <label>Max lot <span id="filterFlightVal">∞</span></label>
+      <input type="range" id="filterFlight" min="4" max="22" value="22" step="0.5" oninput="dlUpdateFilters()">
+    </div>
+    <div class="dest-filter">
+      <label>Max deszcz d/m <span id="filterRainVal">∞</span></label>
+      <input type="range" id="filterRain" min="0" max="17" value="17" step="1" oninput="dlUpdateFilters()">
+    </div>
+    <div class="dest-filter">
+      <label>Min temp °C <span id="filterTempVal">0</span></label>
+      <input type="range" id="filterTemp" min="0" max="35" value="0" step="1" oninput="dlUpdateFilters()">
+    </div>
+    <div class="dest-filter">
+      <label>Min dzień <span id="filterDayVal">0h</span></label>
+      <input type="range" id="filterDay" min="0" max="18" value="0" step="0.5" oninput="dlUpdateFilters()">
+    </div>
+    <button class="filter-reset" onclick="dlResetFilters()">Reset</button>
+  </div>
+  <div class="dest-table-wrap">
+    <table id="destTable">
+      <thead>
+        <tr>
+          <th data-col="starred" class="sortable" title="Gwiazdki — kliknij ★ aby oznaczyć">★</th>
+          <th data-col="name" class="sortable">Destynacja</th>
+          <th data-col="cat" class="sortable">Typ</th>
+          <th data-col="flight" class="sortable" title="Czas lotu z Polski (bezpośredni lub 1 przesiadka)">Lot</th>
+          <th data-col="dayLen" class="sortable sorted-desc" title="Długość dnia w wybranym dniu — obliczona z szerokości geograficznej">Dzień ☀️</th>
+          <th data-col="delta" class="sortable" title="O ile dłuższy dzień niż w Gdańsku w tym samym dniu">Δ vs Gdańsk</th>
+          <th data-col="temp" class="sortable" title="Średnia dzienna temperatura maksymalna (°C)">Temp °C</th>
+          <th data-col="sun" class="sortable" title="Średnia liczba godzin słonecznych dziennie">Słońce h/d</th>
+          <th data-col="rain" class="sortable" title="Liczba dni deszczowych w miesiącu (0–31)">Deszcz d/m</th>
+          <th data-col="wind" class="sortable" title="Średnia prędkość wiatru (km/h)">Wiatr km/h</th>
+          <th data-col="best" class="sortable" title="Najlepsze miesiące na wizytę wg klimatu">Sezon</th>
+          <th data-col="flags" class="sortable" title="🦟 malaria 🤒 denga 🚑 słaba infrastruktura medyczna 👘 dress code 💬 zaczepki uliczne">Uwagi</th>
+          <th data-col="advisory" class="sortable" title="Ostrzeżenia podróżne: UK FCDO (live) + US State Dept. Kliknij flagę aby otworzyć szczegóły.">Advisory</th>
+        </tr>
+      </thead>
+      <tbody id="destBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const LAT = 54.35;
+const LAT_RAD = LAT * Math.PI / 180;
+
+function dayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  return Math.floor((date - start) / 86400000);
+}
+
+function solarDeclination(doy) {
+  return -23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10));
+}
+
+function dayLengthHours(doy) {
+  const dec = solarDeclination(doy) * Math.PI / 180;
+  const cosHA = -Math.tan(LAT_RAD) * Math.tan(dec);
+  if (cosHA < -1) return 24;
+  if (cosHA > 1) return 0;
+  return (2 / 15) * (Math.acos(cosHA) * 180 / Math.PI);
+}
+
+function formatHM(hours) {
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  return `${h}h ${m < 10 ? '0' : ''}${m}min`;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+}
+
+function solsticeDoy(year) {
+  return dayOfYear(new Date(year, 11, 21));
+}
+
+function mirrorDate(date) {
+  const year = date.getFullYear();
+  const solstice = new Date(year, 11, 21);
+  const diff = date - solstice;
+  if (diff > 0) {
+    const mirr = new Date(solstice.getTime() - diff);
+    return mirr;
+  } else if (diff < 0) {
+    const prevSolstice = new Date(year - 1, 11, 21);
+    const nextSolstice = solstice;
+    const diffFromPrev = date - prevSolstice;
+    const diffFromNext = nextSolstice - date;
+    if (diffFromPrev >= 0 && diffFromPrev <= diffFromNext) {
+      return new Date(prevSolstice.getTime() - diffFromPrev);
+    } else {
+      return new Date(nextSolstice.getTime() + diffFromNext);
+    }
+  }
+  return new Date(date);
+}
+
+function christmasBreak(year) {
+  const dec24 = new Date(year, 11, 24);
+  const dow = dec24.getDay(); // 0=Sun..6=Sat
+  const daysBack = dow === 6 ? 0 : ((dow + 1) % 7) || 7;
+  const start = new Date(year, 11, 24 - daysBack);
+  const end = new Date(year + 1, 0, 6);
+  return { start, end };
+}
+
+function getDatesInRange(from, to) {
+  const dates = [];
+  const d = new Date(from);
+  while (d <= to) {
+    dates.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return dates;
+}
+
+function update() {
+  const fromInput = document.getElementById('dateFrom').value;
+  const toInput = document.getElementById('dateTo').value;
+  if (!fromInput) return;
+
+  const from = new Date(fromInput);
+  const to = toInput ? new Date(toInput) : new Date(from);
+  const dates = getDatesInRange(from, to);
+  const year = from.getFullYear();
+
+  const solDoy = solsticeDoy(year);
+  const solsticeLength = dayLengthHours(solDoy);
+  const summerSolDoy = dayOfYear(new Date(year, 5, 21));
+  const summerLength = dayLengthHours(summerSolDoy);
+
+  const firstDoy = dayOfYear(dates[0]);
+  const lastDoy = dayOfYear(dates[dates.length - 1]);
+  const firstLen = dayLengthHours(firstDoy);
+  const lastLen = dayLengthHours(lastDoy);
+  const multi = dates.length > 1;
+
+  const compGrid = document.getElementById('comparisonGrid');
+  if (multi) {
+    compGrid.innerHTML = `
+      <div class="stat">
+        <div class="stat-value">${formatHM(solsticeLength)}</div>
+        <div class="stat-label">Najkrótszy dzień (21 XII)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${formatHM(summerLength)}</div>
+        <div class="stat-label">Najdłuższy dzień (21 VI)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${formatHM(firstLen)}</div>
+        <div class="stat-label">${formatDate(from)} — vs minimum: <span class="positive">+${formatHM(firstLen - solsticeLength)}</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${formatHM(lastLen)}</div>
+        <div class="stat-label">${formatDate(to)} — vs minimum: <span class="positive">+${formatHM(lastLen - solsticeLength)}</span></div>
+      </div>
+    `;
+  } else {
+    compGrid.innerHTML = `
+      <div class="stat">
+        <div class="stat-value">${formatHM(solsticeLength)}</div>
+        <div class="stat-label">Najkrótszy dzień (21 XII)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${formatHM(summerLength)}</div>
+        <div class="stat-label">Najdłuższy dzień (21 VI)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">${formatHM(firstLen)}</div>
+        <div class="stat-label">${formatDate(from)}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value positive">+${formatHM(firstLen - solsticeLength)}</div>
+        <div class="stat-label">vs minimum</div>
+      </div>
+    `;
+  }
+
+  // Mirror
+  const mirrorFrom = mirrorDate(from);
+  const mirrorTo = mirrorDate(to);
+  const mStart = mirrorFrom < mirrorTo ? mirrorFrom : mirrorTo;
+  const mEnd = mirrorFrom < mirrorTo ? mirrorTo : mirrorFrom;
+  const mStartLen = dayLengthHours(dayOfYear(mStart));
+  const mEndLen = dayLengthHours(dayOfYear(mEnd));
+
+  const mirrorEl = document.getElementById('mirrorSection');
+  mirrorEl.innerHTML = `
+    <div class="mirror-section">
+      <div class="mirror-block spring">
+        <div class="date-range">${formatDate(from)}${dates.length > 1 ? ' – ' + formatDate(to) : ''}</div>
+        <div class="day-range">${formatHM(firstLen)}${dates.length > 1 ? ' → ' + formatHM(lastLen) : ''}</div>
+        <div class="day-range" style="margin-top:0.25rem">${firstLen < lastLen ? 'dzień rośnie ↑' : firstLen > lastLen ? 'dzień maleje ↓' : ''}</div>
+      </div>
+      <div class="mirror-arrow">⟷</div>
+      <div class="mirror-block autumn">
+        <div class="date-range">${formatDate(mStart)}${dates.length > 1 ? ' – ' + formatDate(mEnd) : ''}</div>
+        <div class="day-range">${formatHM(mStartLen)}${dates.length > 1 ? ' → ' + formatHM(mEndLen) : ''}</div>
+        <div class="day-range" style="margin-top:0.25rem">${mStartLen < mEndLen ? 'dzień rośnie ↑' : mStartLen > mEndLen ? 'dzień maleje ↓' : ''}</div>
+      </div>
+    </div>
+  `;
+
+  // Zone legend
+  const xmasInfo = christmasBreak(year);
+  const xmasLabel = `${formatDate(xmasInfo.start)} – ${formatDate(xmasInfo.end)}`;
+  document.getElementById('zoneLegend').innerHTML = ZONES.map(z =>
+    `<div class="zone-legend-item">
+      <div class="zone-legend-swatch" style="background:${z.color}"></div>
+      ${z.label} (${z.labelShort})
+    </div>`
+  ).join('') + `<div class="zone-legend-item">
+      <div class="zone-legend-swatch" style="background:#DC2626"></div>
+      🎄 Przerwa świąteczna (${xmasLabel})
+    </div>`;
+
+  // Insight
+  const xmasStart = xmasInfo.start;
+  const escapeStart = new Date(year, 10, 15);
+  const escapeLen = Math.round((xmasStart - escapeStart) / 86400000);
+  const escapeStartLen = dayLengthHours(dayOfYear(escapeStart));
+  const escapeEndLen = dayLengthHours(dayOfYear(new Date(xmasStart.getTime() - 86400000)));
+  document.getElementById('insightText').innerHTML =
+    `Najlepsze okno na zimowy wyjazd: <strong style="color:var(--text-main)">~15 listopada – ${formatDate(xmasStart)}</strong> (${escapeLen} dni). ` +
+    `To najciemniejszy okres w Gdańsku — dzień spada z ${formatHM(escapeStartLen)} do ${formatHM(escapeEndLen)}, ` +
+    `głęboko w strefie krytycznej (<8h). Zero naturalnej witaminy D, szczyt ryzyka SAD. ` +
+    `Ucieczka na słońce dokładnie wtedy, wrócisz na święta z naładowanymi bateriami. ` +
+    `Przerwa świąteczna (${formatDate(xmasStart)} – 6 sty) to rodzinny czas w Polsce.`;
+
+  drawChart(from, to);
+}
+
+function drawChart(selFrom, selTo) {
+  const canvas = document.getElementById('yearChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width;
+  const H = rect.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = { top: 20, right: 15, bottom: 25, left: 45 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const yMin = 5, yMax = 18;
+  const toX = (doy) => pad.left + (doy / 365) * cw;
+  const toY = (h) => pad.top + ch - ((h - yMin) / (yMax - yMin)) * ch;
+
+  // Zone background bands
+  const zoneBands = [
+    { from: yMin, to: 8,    bg: ZONES[0].bg },
+    { from: 8,    to: 10,   bg: ZONES[1].bg },
+    { from: 10,   to: yMax, bg: ZONES[2].bg },
+  ];
+  zoneBands.forEach(b => {
+    const y1 = toY(Math.min(b.to, yMax));
+    const y2 = toY(Math.max(b.from, yMin));
+    ctx.fillStyle = b.bg;
+    ctx.fillRect(pad.left, y1, cw, y2 - y1);
+  });
+
+  // Christmas break vertical band
+  const xmas = christmasBreak(selFrom.getFullYear());
+  const xmasDoyStart = dayOfYear(xmas.start);
+  const xmasDoyEnd = 365 + dayOfYear(xmas.end);
+  // Draw two segments: Dec part and Jan part
+  const xmasColor = 'rgba(220,38,38,0.07)';
+  const xmasBorder = 'rgba(220,38,38,0.35)';
+  // Dec segment
+  const xDecL = toX(xmasDoyStart);
+  const xDecR = toX(365);
+  ctx.fillStyle = xmasColor;
+  ctx.fillRect(xDecL, pad.top, xDecR - xDecL, ch);
+  ctx.strokeStyle = xmasBorder;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 3]);
+  [xDecL, xDecR].forEach(x => { ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ch); ctx.stroke(); });
+  // Jan segment (doy 1 to Jan 6)
+  const janEndDoy = dayOfYear(xmas.end);
+  const xJanL = toX(1);
+  const xJanR = toX(janEndDoy);
+  ctx.fillStyle = xmasColor;
+  ctx.fillRect(xJanL, pad.top, xJanR - xJanL, ch);
+  ctx.strokeStyle = xmasBorder;
+  [xJanR].forEach(x => { ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top + ch); ctx.stroke(); });
+  ctx.setLineDash([]);
+  // Label
+  ctx.fillStyle = '#DC2626aa';
+  ctx.font = '9px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🎄', (xDecL + xDecR) / 2, pad.top + 12);
+
+  // Zone threshold lines
+  [8, 10].forEach(h => {
+    ctx.beginPath();
+    ctx.strokeStyle = zoneFor(h - 0.1).color + '55';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(pad.left, toY(h));
+    ctx.lineTo(W - pad.right, toY(h));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Grid
+  ctx.strokeStyle = "#E5E7EB";
+  ctx.lineWidth = 0.5;
+  for (let h = 6; h <= 18; h += 2) {
+    ctx.beginPath();
+    ctx.moveTo(pad.left, toY(h));
+    ctx.lineTo(W - pad.right, toY(h));
+    ctx.stroke();
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(h + 'h', pad.left - 5, toY(h) + 4);
+  }
+
+  // Month labels
+  const months = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const monthStarts = [1,32,60,91,121,152,182,213,244,274,305,335];
+  ctx.fillStyle = '#9CA3AF';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  monthStarts.forEach((d, i) => {
+    ctx.fillText(months[i], toX(d + 15), H - 5);
+  });
+
+  // Year curve — colored by zone
+  let prevZone = null;
+  for (let d = 1; d <= 365; d++) {
+    const len = dayLengthHours(d);
+    const z = zoneFor(len);
+    if (z !== prevZone) {
+      if (prevZone) ctx.stroke();
+      ctx.beginPath();
+      ctx.strokeStyle = z.color + '99';
+      ctx.lineWidth = 2;
+      if (d > 1) {
+        const px = toX(d - 1);
+        const py = toY(dayLengthHours(d - 1));
+        ctx.moveTo(px, py);
+      }
+      prevZone = z;
+    }
+    const x = toX(d);
+    const y = toY(len);
+    d === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Highlight selected range
+  const year = selFrom.getFullYear();
+  const doyFrom = dayOfYear(selFrom);
+  const doyTo = dayOfYear(selTo);
+
+  ctx.beginPath();
+  ctx.strokeStyle = var_sun();
+  ctx.lineWidth = 3;
+  for (let d = doyFrom; d <= doyTo; d++) {
+    const x = toX(d);
+    const y = toY(dayLengthHours(d));
+    d === doyFrom ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Highlight mirror — handle year boundary wrap
+  const mFrom = mirrorDate(selFrom);
+  const mTo = mirrorDate(selTo);
+  const mStart = mFrom < mTo ? mFrom : mTo;
+  const mEnd = mFrom < mTo ? mTo : mFrom;
+  const mDoyStart = dayOfYear(mStart);
+  const mDoyEnd = dayOfYear(mEnd);
+  const mirrorWraps = mEnd.getFullYear() > mStart.getFullYear();
+
+  function drawMirrorSegment(d1, d2) {
+    ctx.beginPath();
+    ctx.strokeStyle = '#EA580C';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 3]);
+    for (let d = d1; d <= d2; d++) {
+      const x = toX(d);
+      const y = toY(dayLengthHours(d));
+      d === d1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if (mirrorWraps) {
+    drawMirrorSegment(mDoyStart, 365);
+    drawMirrorSegment(1, mDoyEnd);
+  } else {
+    drawMirrorSegment(mDoyStart, mDoyEnd);
+  }
+
+  // Legend
+  ctx.fillStyle = var_sun();
+  ctx.fillRect(W - 150, 5, 12, 3);
+  ctx.fillStyle = '#374151';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Wybrany zakres', W - 133, 10);
+
+  ctx.fillStyle = '#EA580C';
+  ctx.fillRect(W - 150, 17, 12, 3);
+  ctx.fillStyle = '#374151';
+  ctx.fillText('Lustrzane odbicie', W - 133, 22);
+
+  ctx.fillStyle = 'rgba(220,38,38,0.4)';
+  ctx.fillRect(W - 150, 29, 12, 3);
+  ctx.fillStyle = '#374151';
+  ctx.fillText('Przerwa świąteczna', W - 133, 34);
+
+  chartLayout = { pad, cw, ch, yMin, yMax, W, H, year: selFrom.getFullYear(), xmasDoyStart: xmasDoyStart, xmasJanEnd: janEndDoy };
+}
+
+function doyToDate(doy, year) {
+  const d = new Date(year, 0);
+  d.setDate(doy);
+  return d;
+}
+
+function handleChartHover(e) {
+  if (!chartLayout) return;
+  const container = document.getElementById('chartContainer');
+  const canvas = document.getElementById('yearChart');
+  const rect = canvas.getBoundingClientRect();
+  const tooltip = document.getElementById('chartTooltip');
+  const crosshair = document.getElementById('chartCrosshair');
+  const dot = document.getElementById('chartDot');
+
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const { pad, cw, ch, yMin, yMax, year } = chartLayout;
+
+  const doy = Math.round(((mx - pad.left) / cw) * 365);
+  if (doy < 1 || doy > 365 || mx < pad.left || mx > pad.left + cw) {
+    tooltip.classList.remove('visible');
+    crosshair.classList.remove('visible');
+    dot.classList.remove('visible');
+    return;
+  }
+
+  const len = dayLengthHours(doy);
+  const zone = zoneFor(len);
+  const date = doyToDate(doy, year);
+  const dateStr = date.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
+
+  const xPx = pad.left + (doy / 365) * cw;
+  const yPx = pad.top + ch - ((len - yMin) / (yMax - yMin)) * ch;
+
+  crosshair.style.left = xPx + 'px';
+  crosshair.classList.add('visible');
+
+  dot.style.left = xPx + 'px';
+  dot.style.top = yPx + 'px';
+  dot.style.background = zone.color;
+  dot.style.color = zone.color;
+  dot.classList.add('visible');
+
+  const inXmas = doy >= chartLayout.xmasDoyStart || doy <= chartLayout.xmasJanEnd;
+  tooltip.innerHTML = `
+    <div class="tt-date">${dateStr}</div>
+    <div class="tt-length" style="color:${zone.color}">${formatHM(len)}</div>
+    <div class="tt-zone" style="color:${zone.color}">${zone.label}</div>
+    ${inXmas ? '<div class="tt-zone" style="color:#DC2626">🎄 Przerwa świąteczna</div>' : ''}
+  `;
+  tooltip.classList.add('visible');
+
+  const ttW = tooltip.offsetWidth;
+  const ttH = tooltip.offsetHeight;
+  let tx = xPx + 12;
+  let ty = yPx - ttH - 8;
+  if (tx + ttW > rect.width) tx = xPx - ttW - 12;
+  if (ty < 0) ty = yPx + 12;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+}
+
+function handleChartLeave() {
+  document.getElementById('chartTooltip').classList.remove('visible');
+  document.getElementById('chartCrosshair').classList.remove('visible');
+  document.getElementById('chartDot').classList.remove('visible');
+}
+
+document.getElementById('chartContainer').addEventListener('mousemove', handleChartHover);
+document.getElementById('chartContainer').addEventListener('mouseleave', handleChartLeave);
+
+let chartLayout = null;
+
+const ZONES = [
+  { max: 8,  color: '#4F46E5', bg: 'rgba(79,70,229,0.07)', label: 'Krytyczna', labelShort: '<8h' },
+  { max: 10, color: '#EA580C', bg: 'rgba(234,88,12,0.07)', label: 'Trudna',    labelShort: '8–10h' },
+  { max: 24, color: '#16A34A', bg: 'rgba(22,163,74,0.06)', label: 'Dobrze',    labelShort: '10h+' },
+];
+
+function zoneFor(hours) {
+  return ZONES.find(z => hours < z.max) || ZONES[ZONES.length - 1];
+}
+
+function var_sun() { return '#D97706'; }
+
+// Init — restore from localStorage or default
+const LS_KEY = 'daylen-range';
+function saveRange() {
+  const f = document.getElementById('dateFrom').value;
+  const t = document.getElementById('dateTo').value;
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ from: f, to: t })); } catch(e) {}
+}
+function loadRange() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+const saved = loadRange();
+const now = new Date();
+if (saved && saved.from) {
+  document.getElementById('dateFrom').value = saved.from;
+  document.getElementById('dateTo').value = saved.to || '';
+} else {
+  document.getElementById('dateFrom').value = `${now.getFullYear()}-02-01`;
+  document.getElementById('dateTo').value = `${now.getFullYear()}-02-14`;
+}
+
+document.getElementById('dateFrom').addEventListener('change', () => { saveRange(); update(); });
+document.getElementById('dateTo').addEventListener('change', () => { saveRange(); update(); });
+window.addEventListener('resize', update);
+
+update();
+
+// ============ DESTINATION COMPARISON ============
+// Monthly climate data: [Oct, Nov, Dec, Jan, Feb, Mar] (indices 0-5)
+// tempHigh: avg daily high °C, sunH: sunshine hours/day, rainD: rainy days/month, windKmh: avg wind
+const DESTINATIONS = [
+  // Canary Islands
+  { name: 'Teneryfa', lat: 28.29, flight: '4.5–5', flightH: 4.75, cat: 'classic', best: 'lis–lut',
+    tempHigh: [27,24,22,21,22,22], sunH: [7,6,6,6,7,7], rainD: [4,5,6,5,3,3], windKmh: [17,18,18,17,18,19] },
+  { name: 'Gran Canaria', lat: 27.92, flight: '4.5–5', flightH: 4.75, cat: 'classic', best: 'lis–lut',
+    tempHigh: [27,24,22,21,21,22], sunH: [7,6,6,6,7,7], rainD: [4,5,5,4,3,2], windKmh: [16,17,17,16,17,18] },
+  { name: 'Fuerteventura', lat: 28.36, flight: '4.5–5', flightH: 4.75, cat: 'island', best: 'lis–mar',
+    tempHigh: [27,24,22,21,21,22], sunH: [8,7,6,7,7,8], rainD: [2,3,4,3,2,1], windKmh: [22,22,20,20,22,24] },
+  { name: 'Hurghada', lat: 27.26, flight: '4.5–5', flightH: 4.75, cat: 'classic', best: 'lis–mar',
+    tempHigh: [32,28,24,22,23,26], sunH: [10,9,8,8,9,9], rainD: [0,0,1,1,0,0], windKmh: [15,14,13,13,14,16] },
+  { name: 'Sharm el-Sheikh', lat: 27.86, flight: '4.5–5', flightH: 4.75, cat: 'classic', best: 'lis–mar',
+    tempHigh: [33,28,24,22,23,26], sunH: [10,9,8,8,9,9], rainD: [0,0,1,1,0,0], windKmh: [16,15,14,14,15,17] },
+  { name: 'Zanzibar', lat: -6.16, flight: '9–10', flightH: 9.5, cat: 'adventure', best: 'sty–lut',
+    tempHigh: [31,31,32,33,33,32], sunH: [8,8,8,7,7,7], rainD: [8,10,10,8,6,10], windKmh: [14,12,11,11,12,13] },
+  { name: 'Kapverdy (Sal)', lat: 16.73, flight: '6–7', flightH: 6.5, cat: 'island', best: 'lis–cze',
+    tempHigh: [30,28,26,25,25,26], sunH: [8,8,7,7,8,9], rainD: [2,1,0,0,0,0], windKmh: [24,22,20,19,20,22] },
+  { name: 'Kenia (Mombasa)', lat: -4.05, flight: '8–9', flightH: 8.5, cat: 'adventure', best: 'sty–mar',
+    tempHigh: [31,31,32,33,33,33], sunH: [8,8,8,8,8,8], rainD: [10,8,5,4,3,5], windKmh: [14,12,12,13,14,14] },
+  { name: 'Madagaskar (Nosy Be)', lat: -13.33, flight: '10–11', flightH: 10.5, cat: 'adventure', best: 'paź–lis',
+    tempHigh: [32,32,31,31,31,31], sunH: [8,8,6,6,6,6], rainD: [6,10,16,17,16,14], windKmh: [10,9,8,8,9,10] },
+  { name: 'Dubai', lat: 25.20, flight: '5.5–6', flightH: 5.75, cat: 'classic', best: 'lis–mar',
+    tempHigh: [36,31,26,24,25,29], sunH: [10,9,8,8,8,9], rainD: [0,1,1,1,1,1], windKmh: [13,12,12,12,13,15] },
+  { name: 'Oman (Muscat)', lat: 23.58, flight: '6–7', flightH: 6.5, cat: 'adventure', best: 'lis–lut',
+    tempHigh: [36,31,27,25,26,30], sunH: [10,9,8,8,8,9], rainD: [0,1,1,1,1,1], windKmh: [10,9,9,9,10,11] },
+  { name: 'Tajlandia (Phuket)', lat: 7.88, flight: '10–11', flightH: 10.5, cat: 'classic', best: 'gru–mar',
+    tempHigh: [31,31,31,32,33,33], sunH: [6,7,8,9,9,9], rainD: [16,9,5,4,3,4], windKmh: [10,11,10,8,8,9] },
+  { name: 'Bali', lat: -8.41, flight: '13–14', flightH: 13.5, cat: 'adventure', best: 'paź–lis',
+    tempHigh: [31,31,30,30,30,31], sunH: [8,7,6,6,6,7], rainD: [8,11,14,14,13,10], windKmh: [12,11,11,11,11,11] },
+  { name: 'Wietnam (Da Nang)', lat: 16.05, flight: '11–12', flightH: 11.5, cat: 'adventure', best: 'lut–mar',
+    tempHigh: [29,27,25,24,26,28], sunH: [5,5,4,5,6,7], rainD: [14,12,10,7,4,3], windKmh: [14,15,14,13,11,10] },
+  { name: 'Langkawi', lat: 6.35, flight: '11–12', flightH: 11.5, cat: 'island', best: 'gru–mar',
+    tempHigh: [31,31,31,32,33,33], sunH: [6,7,7,8,8,8], rainD: [14,8,4,3,3,4], windKmh: [8,9,9,8,8,8] },
+  { name: 'Filipiny (Palawan)', lat: 10.31, flight: '12–13', flightH: 12.5, cat: 'adventure', best: 'sty–mar',
+    tempHigh: [31,31,31,31,31,32], sunH: [6,7,7,8,8,9], rainD: [14,10,6,4,3,2], windKmh: [10,12,12,11,10,9] },
+  { name: 'Cancún', lat: 21.16, flight: '11–12', flightH: 11.5, cat: 'classic', best: 'gru–mar',
+    tempHigh: [32,30,28,28,29,30], sunH: [7,7,7,7,7,8], rainD: [8,5,4,4,3,2], windKmh: [17,17,17,17,17,17] },
+  { name: 'Dominikana (Punta Cana)', lat: 18.58, flight: '10–11', flightH: 10.5, cat: 'island', best: 'gru–mar',
+    tempHigh: [31,30,29,29,29,30], sunH: [7,7,7,7,7,8], rainD: [10,8,7,5,4,4], windKmh: [16,16,16,15,14,14] },
+  { name: 'Aruba', lat: 12.51, flight: '10–11', flightH: 10.5, cat: 'island', best: 'sty–mar',
+    tempHigh: [32,32,31,30,31,31], sunH: [9,8,8,9,9,9], rainD: [5,5,4,2,1,1], windKmh: [26,27,27,26,25,25] },
+  { name: 'Curaçao', lat: 12.17, flight: '10–11', flightH: 10.5, cat: 'island', best: 'sty–mar',
+    tempHigh: [32,32,31,30,30,31], sunH: [9,8,8,8,9,9], rainD: [7,6,5,3,2,1], windKmh: [24,25,25,24,23,23] },
+  { name: 'Kolumbia (Cartagena)', lat: 10.39, flight: '12–13', flightH: 12.5, cat: 'adventure', best: 'gru–mar',
+    tempHigh: [32,32,32,32,32,32], sunH: [7,7,8,8,9,9], rainD: [10,6,2,1,0,0], windKmh: [12,14,16,17,17,17] },
+  // Southern hemisphere
+  { name: 'Sri Lanka', lat: 7.87, flight: '9–10', flightH: 9.5, cat: 'adventure', best: 'gru–mar',
+    tempHigh: [30,30,30,30,31,31], sunH: [6,7,7,8,8,8], rainD: [14,10,7,5,4,5], windKmh: [10,11,12,11,10,10] },
+  { name: 'Maroko (Agadir)', lat: 30.43, flight: '4–4.5', flightH: 4.25, cat: 'adventure', best: 'lis–mar',
+    tempHigh: [27,23,20,20,21,22], sunH: [8,7,7,7,8,8], rainD: [3,4,5,4,4,3], windKmh: [14,14,13,13,14,15] },
+  { name: 'Madeira', lat: 32.65, flight: '4–4.5', flightH: 4.25, cat: 'island', best: 'paź–mar',
+    tempHigh: [24,21,19,19,19,19], sunH: [6,5,5,5,6,6], rainD: [6,7,8,7,5,5], windKmh: [16,17,17,16,16,17] },
+  { name: 'Malediwy', lat: 4.17, flight: '10–11', flightH: 10.5, cat: 'island', best: 'sty–mar',
+    tempHigh: [31,30,30,30,31,31], sunH: [7,7,8,8,9,9], rainD: [10,7,4,3,2,3], windKmh: [10,11,12,12,11,10] },
+  { name: 'Mauritius', lat: -20.35, flight: '11–12', flightH: 11.5, cat: 'island', best: 'paź–lis',
+    tempHigh: [27,29,30,30,30,30], sunH: [8,8,8,7,7,7], rainD: [6,7,9,10,10,10], windKmh: [18,17,16,15,16,17] },
+  { name: 'Seszele (Mahé)', lat: -4.62, flight: '10–11', flightH: 10.5, cat: 'island', best: 'paź–lis',
+    tempHigh: [29,29,29,29,29,30], sunH: [7,7,7,7,8,8], rainD: [12,14,17,18,14,13], windKmh: [14,13,15,18,20,19] },
+  // South America & Southern Hemisphere — long days in Dec-Feb
+  { name: 'Buenos Aires', lat: -34.60, flight: '14–15', flightH: 14.5, cat: 'adventure', best: 'lis–lut',
+    tempHigh: [23,27,29,30,29,26], sunH: [7,9,9,10,9,7], rainD: [8,7,7,7,7,6], windKmh: [14,13,12,11,12,13] },
+  { name: 'Santiago (Chile)', lat: -33.45, flight: '15–16', flightH: 15.5, cat: 'adventure', best: 'lis–mar',
+    tempHigh: [22,27,29,30,29,27], sunH: [7,9,10,11,10,8], rainD: [3,1,0,0,1,2], windKmh: [12,12,11,10,11,12] },
+  { name: 'Cape Town', lat: -33.93, flight: '11–12', flightH: 11.5, cat: 'adventure', best: 'lis–mar',
+    tempHigh: [21,24,26,27,27,25], sunH: [8,10,11,11,10,8], rainD: [5,3,2,2,2,3], windKmh: [22,22,20,18,20,21] },
+  { name: 'Rio de Janeiro', lat: -22.91, flight: '12–13', flightH: 12.5, cat: 'adventure', best: 'lis–mar',
+    tempHigh: [27,29,30,32,32,30], sunH: [6,7,7,7,7,7], rainD: [8,8,10,11,8,7], windKmh: [12,12,11,10,11,12] },
+  { name: 'Lima (Peru)', lat: -12.05, flight: '14–15', flightH: 14.5, cat: 'adventure', best: 'gru–mar',
+    tempHigh: [22,24,26,28,28,27], sunH: [5,6,7,8,8,7], rainD: [0,0,0,0,0,0], windKmh: [12,12,12,11,11,12] },
+  { name: 'Montevideo', lat: -34.88, flight: '14–15', flightH: 14.5, cat: 'adventure', best: 'gru–lut',
+    tempHigh: [21,25,27,28,28,25], sunH: [7,8,9,10,9,7], rainD: [7,6,5,5,6,6], windKmh: [15,14,13,12,13,14] },
+];
+
+const FLAGS = {
+  'Zanzibar':             [{ icon:'🦟', tip:'Malaria — profilaktyka wymagana' }],
+  'Kenia (Mombasa)':      [{ icon:'🦟', tip:'Malaria — strefa wysokiego ryzyka' }],
+  'Madagaskar (Nosy Be)': [{ icon:'🦟', tip:'Malaria — wysokie ryzyko' }, { icon:'🚑', tip:'Słaba infrastruktura medyczna' }],
+  'Filipiny (Palawan)':   [{ icon:'🤒', tip:'Denga — wysokie ryzyko, szczególnie dzieci' }],
+  'Bali':                 [{ icon:'🤒', tip:'Denga — ryzyko całoroczne' }],
+  'Dominikana (Punta Cana)': [{ icon:'🤒', tip:'Denga — podwyższone ryzyko' }],
+  'Kolumbia (Cartagena)': [{ icon:'🤒', tip:'Denga — ryzyko w mieście' }],
+  'Maroko (Agadir)':      [{ icon:'💬', tip:'Zaczepki słowne — mediny, strefy turystyczne' }],
+  'Dubai':                [{ icon:'👘', tip:'Dress code — ramiona i kolana zakryte w miejscach publicznych' }],
+  'Oman (Muscat)':        [{ icon:'👘', tip:'Dress code — prawnie egzekwowany, grzywny' }],
+  'Malediwy':             [{ icon:'👘', tip:'Lokalne wyspy — modest dress; resorty bez ograniczeń' }],
+  'Hurghada':             [{ icon:'💬', tip:'Zaczepki słowne poza resortem' }],
+  'Sharm el-Sheikh':      [{ icon:'💬', tip:'Zaczepki słowne poza resortem' }],
+  'Rio de Janeiro':       [{ icon:'⚠️', tip:'Kradzieże kieszonkowe — unikaj faveli, ostrożność na plażach' }],
+  'Lima (Peru)':          [{ icon:'⚠️', tip:'Kradzieże kieszonkowe w centrum — trzymaj się Miraflores/Barranco' }],
+  'Cape Town':            [{ icon:'⚠️', tip:'Kradzieże — unikaj spacerów nocą poza turystycznymi strefami' }],
+};
+
+// Advisory: FCDO slug map + US State Dept hardcoded levels (1-4)
+const FCDO_SLUGS = {
+  'Teneryfa': 'spain', 'Gran Canaria': 'spain', 'Fuerteventura': 'spain',
+  'Hurghada': 'egypt', 'Sharm el-Sheikh': 'egypt',
+  'Zanzibar': 'tanzania', 'Kapverdy (Sal)': 'cape-verde',
+  'Kenia (Mombasa)': 'kenya', 'Madagaskar (Nosy Be)': 'madagascar',
+  'Dubai': 'united-arab-emirates', 'Oman (Muscat)': 'oman',
+  'Tajlandia (Phuket)': 'thailand', 'Bali': 'indonesia',
+  'Wietnam (Da Nang)': 'vietnam', 'Langkawi': 'malaysia',
+  'Filipiny (Palawan)': 'philippines',
+  'Cancún': 'mexico', 'Dominikana (Punta Cana)': 'dominican-republic',
+  'Aruba': 'aruba', 'Curaçao': 'curacao',
+  'Kolumbia (Cartagena)': 'colombia',
+  'Sri Lanka': 'sri-lanka', 'Maroko (Agadir)': 'morocco',
+  'Madeira': 'portugal', 'Malediwy': 'maldives', 'Mauritius': 'mauritius',
+  'Buenos Aires': 'argentina', 'Santiago (Chile)': 'chile',
+  'Cape Town': 'south-africa', 'Rio de Janeiro': 'brazil',
+  'Lima (Peru)': 'peru', 'Montevideo': 'uruguay',
+};
+
+// US State Dept levels (hardcoded, updated periodically)
+const US_LEVELS = {
+  'spain':1, 'egypt':2, 'tanzania':2, 'cape-verde':1, 'kenya':2, 'madagascar':3,
+  'united-arab-emirates':3, 'oman':2, 'thailand':1, 'indonesia':2, 'vietnam':1,
+  'malaysia':1, 'philippines':2, 'mexico':2, 'dominican-republic':2,
+  'aruba':1, 'curacao':1, 'colombia':2, 'sri-lanka':2, 'morocco':1,
+  'portugal':1, 'maldives':1, 'mauritius':1,
+  'argentina':1, 'chile':1, 'south-africa':1, 'brazil':2,
+  'peru':2, 'uruguay':1,
+};
+
+// FCDO live data cache
+let fcdoCache = {};
+let fcdoLoaded = false;
+
+function fcdoAlertToLevel(alerts) {
+  if (!alerts || !alerts.length) return 1;
+  if (alerts.includes('avoid_all_travel_to_parts')) return 3;
+  if (alerts.includes('avoid_all_but_essential_travel_to_parts')) return 2;
+  return 1;
+}
+
+function advisoryLabel(level) {
+  if (level <= 1) return { text: '✓', cls: 'cell-good', label: 'OK' };
+  if (level === 2) return { text: '⚠', cls: 'cell-mid', label: 'Ostrożność' };
+  if (level === 3) return { text: '⛔', cls: 'cell-bad', label: 'Niekonieczne odradzane' };
+  return { text: '🚫', cls: 'cell-bad', label: 'Odradzane' };
+}
+
+async function loadFCDO() {
+  const slugs = [...new Set(Object.values(FCDO_SLUGS))];
+  const results = await Promise.allSettled(
+    slugs.map(slug =>
+      fetch('https://www.gov.uk/api/content/foreign-travel-advice/' + slug)
+        .then(r => r.json())
+        .then(d => ({ slug, alerts: d.details?.alert_status || [], updated: d.details?.change_history?.[0]?.public_timestamp }))
+    )
+  );
+  results.forEach(r => {
+    if (r.status === 'fulfilled') fcdoCache[r.value.slug] = r.value;
+  });
+  fcdoLoaded = true;
+  updateDestinations();
+}
+
+loadFCDO();
+
+const CAT_LABELS = { classic: 'Klasyka', adventure: 'Przygoda', island: 'Wyspa' };
+const CAT_CLASSES = { classic: 'cat-classic', adventure: 'cat-adventure', island: 'cat-island' };
+
+let destSortCol = 'dayLen';
+let destSortAsc = false;
+
+const STARS_KEY = 'daylen-stars';
+function loadStars() { try { return new Set(JSON.parse(localStorage.getItem(STARS_KEY) || '[]')); } catch(e) { return new Set(); } }
+function saveStars() { try { localStorage.setItem(STARS_KEY, JSON.stringify([...starredSet])); } catch(e) {} }
+let starredSet = loadStars();
+window.dlToggleStar = function(name) { starredSet.has(name) ? starredSet.delete(name) : starredSet.add(name); saveStars(); updateDestinations(); };
+
+window.dlUpdateFilters = function() {
+  const f = document.getElementById('filterFlight');
+  const r = document.getElementById('filterRain');
+  const t = document.getElementById('filterTemp');
+  const d = document.getElementById('filterDay');
+  document.getElementById('filterFlightVal').textContent = f.value >= 22 ? '∞' : f.value + 'h';
+  document.getElementById('filterRainVal').textContent = r.value >= 17 ? '∞' : r.value;
+  document.getElementById('filterTempVal').textContent = t.value <= 0 ? '0' : t.value + '°';
+  document.getElementById('filterDayVal').textContent = d.value <= 0 ? '0h' : d.value + 'h';
+  updateDestinations();
+};
+
+window.dlResetFilters = function() {
+  document.getElementById('filterFlight').value = 22;
+  document.getElementById('filterRain').value = 17;
+  document.getElementById('filterTemp').value = 0;
+  document.getElementById('filterDay').value = 0;
+  dlUpdateFilters();
+};
+
+const MONTH_TO_IDX = { 0:3, 1:4, 2:5, 9:0, 10:1, 11:2 }; // JS month → data array index
+const MONTH_NAMES = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+
+function getMonthWeights(from, to) {
+  // Returns [{idx, weight, jsMonth}] for months covered by the range
+  const weights = {};
+  const d = new Date(from);
+  const end = to || from;
+  let total = 0;
+  while (d <= end) {
+    const m = d.getMonth();
+    const idx = MONTH_TO_IDX[m];
+    if (idx !== undefined) {
+      if (!weights[m]) weights[m] = { idx: idx, jsMonth: m, days: 0 };
+      weights[m].days++;
+    }
+    total++;
+    d.setDate(d.getDate() + 1);
+  }
+  const result = Object.values(weights);
+  result.forEach(w => w.weight = w.days / Math.max(total, 1));
+  return result;
+}
+
+function weightedVal(dest, field, monthWeights) {
+  if (monthWeights.length === 0) return dest[field][1]; // fallback Nov
+  let sum = 0;
+  monthWeights.forEach(w => { sum += dest[field][w.idx] * w.weight; });
+  return Math.round(sum * 10) / 10;
+}
+
+function dayLenAt(doy, latDeg) {
+  const latR = latDeg * Math.PI / 180;
+  const dec = solarDeclination(doy) * Math.PI / 180;
+  const cosHA = -Math.tan(latR) * Math.tan(dec);
+  if (cosHA < -1) return 24;
+  if (cosHA > 1) return 0;
+  return (2 / 15) * (Math.acos(cosHA) * 180 / Math.PI);
+}
+
+function tempClass(t) { return t >= 28 ? 'cell-good' : t >= 22 ? 'cell-mid' : 'cell-bad'; }
+function sunClass(s) { return s >= 8 ? 'cell-good' : s >= 6 ? 'cell-mid' : 'cell-bad'; }
+function rainClass(r) { return r <= 5 ? 'cell-good' : r <= 9 ? 'cell-mid' : 'cell-bad'; }
+function windClass(w) { return w <= 15 ? 'cell-good' : w <= 22 ? 'cell-mid' : 'cell-bad'; }
+function deltaClass(d) { return d >= 3 ? 'cell-good' : d >= 1.5 ? 'cell-mid' : 'cell-bad'; }
+
+function updateDestinations() {
+  const fromInput = document.getElementById('dateFrom').value;
+  const toInput = document.getElementById('dateTo').value;
+  if (!fromInput) return;
+  const from = new Date(fromInput);
+  const to = toInput ? new Date(toInput) : from;
+  const mw = getMonthWeights(from, to);
+
+  // Month label
+  const monthLabel = document.getElementById('destMonthLabel');
+  if (mw.length === 0) {
+    monthLabel.textContent = '—';
+  } else if (mw.length === 1) {
+    monthLabel.textContent = MONTH_NAMES[mw[0].jsMonth];
+  } else {
+    monthLabel.textContent = mw.map(w =>
+      MONTH_NAMES[w.jsMonth] + ' (' + Math.round(w.weight * 100) + '%)'
+    ).join(' + ');
+  }
+
+  // Use midpoint for day length calculation
+  const midDate = new Date((from.getTime() + to.getTime()) / 2);
+  const doy = dayOfYear(midDate);
+  const gdanskLen = dayLengthHours(doy);
+
+  const rows = DESTINATIONS.map(d => {
+    const dl = dayLenAt(doy, d.lat);
+    return {
+      name: d.name,
+      cat: d.cat,
+      flight: d.flight,
+      flightH: d.flightH,
+      dayLen: dl,
+      delta: dl - gdanskLen,
+      temp: weightedVal(d, 'tempHigh', mw),
+      sun: weightedVal(d, 'sunH', mw),
+      rain: weightedVal(d, 'rainD', mw),
+      wind: weightedVal(d, 'windKmh', mw),
+      best: d.best,
+      flags: FLAGS[d.name] || [],
+      flagCount: (FLAGS[d.name] || []).length,
+      starred: starredSet.has(d.name) ? 1 : 0,
+      advisory: (function() {
+        const slug = FCDO_SLUGS[d.name];
+        const fcdo = fcdoCache[slug];
+        const ukLevel = fcdo ? fcdoAlertToLevel(fcdo.alerts) : 0;
+        const usLevel = US_LEVELS[slug] || 0;
+        return Math.max(ukLevel, usLevel);
+      })(),
+      fcdoSlug: FCDO_SLUGS[d.name],
+    };
+  });
+
+  rows.sort((a, b) => {
+    const col = destSortCol === 'flags' ? 'flagCount' : destSortCol === 'flight' ? 'flightH' : destSortCol;
+    let va = a[col], vb = b[col];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if (va < vb) return destSortAsc ? -1 : 1;
+    if (va > vb) return destSortAsc ? 1 : -1;
+    return 0;
+  });
+
+  // Filter thresholds
+  const maxFlight = parseFloat(document.getElementById('filterFlight').value);
+  const maxRain = parseInt(document.getElementById('filterRain').value);
+  const minTemp = parseInt(document.getElementById('filterTemp').value);
+  const minDay = parseFloat(document.getElementById('filterDay').value);
+
+  const tbody = document.getElementById('destBody');
+  tbody.innerHTML = rows.map(r => {
+    const dim = r.flightH > maxFlight || Math.round(r.rain) > maxRain || Math.round(r.temp) < minTemp || r.dayLen < minDay;
+    return `<tr class="${dim ? 'dimmed' : ''}">
+      <td><button class="star-btn ${r.starred ? 'starred' : ''}" onclick="dlToggleStar('${r.name}')">${r.starred ? '★' : '☆'}</button></td>
+      <td><a href="https://www.google.com/maps/search/${encodeURIComponent(r.name)}" target="_blank" rel="noopener" style="color:inherit;font-weight:700;text-decoration:none;border-bottom:1px dotted var(--text-secondary)">${r.name}</a></td>
+      <td><span class="cat-badge ${CAT_CLASSES[r.cat]}">${CAT_LABELS[r.cat]}</span></td>
+      <td>${r.flight}h</td>
+      <td>${formatHM(r.dayLen)}</td>
+      <td class="${deltaClass(r.delta)}">+${formatHM(r.delta)}</td>
+      <td class="${tempClass(r.temp)}">${Math.round(r.temp)}°</td>
+      <td class="${sunClass(r.sun)}">${Math.round(r.sun)}h</td>
+      <td class="${rainClass(r.rain)}">${Math.round(r.rain)}</td>
+      <td class="${windClass(r.wind)}">${Math.round(r.wind)}</td>
+      <td style="color:var(--text-secondary);font-size:0.8rem">${r.best}</td>
+      <td>${r.flags.map(f => '<span title="' + f.tip + '" style="cursor:help">' + f.icon + '</span>').join(' ')}</td>
+      <td class="${advisoryLabel(r.advisory).cls}"><a href="https://www.gov.uk/foreign-travel-advice/${r.fcdoSlug}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none" title="${advisoryLabel(r.advisory).label} — kliknij po szczegóły FCDO">${advisoryLabel(r.advisory).text}</a></td>
+    </tr>`;
+  }).join('');
+
+  // Update header sort indicators
+  document.querySelectorAll('#destTable th').forEach(th => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (th.dataset.col === destSortCol) {
+      th.classList.add(destSortAsc ? 'sorted-asc' : 'sorted-desc');
+    }
+  });
+}
+
+document.querySelectorAll('#destTable th.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.dataset.col;
+    if (destSortCol === col) { destSortAsc = !destSortAsc; }
+    else { destSortCol = col; destSortAsc = col === 'name' || col === 'cat'; }
+    updateDestinations();
+  });
+});
+
+// Hook into main update
+const _origUpdate = update;
+update = function() { _origUpdate(); updateDestinations(); };
+update();
+</script>
+</body>
+</html>
