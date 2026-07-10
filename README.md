@@ -14,6 +14,8 @@ Inspired by [Simon Willison's "Useful patterns for building HTML tools"](https:/
 
 ## Current tools
 
+All tools live in `docs/` — required by GitHub Pages and the pi `sites` server, which both serve from that directory.
+
 | File | Description |
 |------|-------------|
 | `index.html` | Launcher — landing page linking to every tool; each tool links back via the `← Tools` header link |

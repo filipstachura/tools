@@ -4,7 +4,7 @@ This repo contains single-file HTML tools. Read `README.md` for full project con
 
 ## Key rules when building or modifying tools
 
-- Each tool is a **single `.html` file** — inline CSS and JS, no external files
+- Each tool is a **single `.html` file** in `docs/` — inline CSS and JS, no external files
 - **No React, no build steps** — vanilla JS only, load libraries from CDNs
 - Keep tools **small** (a few hundred lines)
 - Store API keys in **localStorage**, never in source
